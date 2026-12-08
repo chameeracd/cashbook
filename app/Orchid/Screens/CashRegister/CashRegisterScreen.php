@@ -200,16 +200,19 @@ class CashRegisterScreen extends Screen
     public function layout(): iterable
     {
         return [
-            Layout::modal('openRegisterModal', Layout::rows([
-                Input::make('opening_balance')
-                    ->title('Opening Balance')
-                    ->type('number')
-                    ->step('0.01')
-                    ->min('0')
-                    ->placeholder('0.00')
-                    ->help('opening balance for this cash register')
-                    ->required(),
-            ]))->title('Set opening amount'),
+            Layout::rows([
+                Group::make([
+                    Button::make('Expense')
+                        ->icon('bs.dash')
+                        ->method('addExpense')
+                        ->class('btn btn-danger'),
+
+                    Button::make('Income')
+                        ->icon('bs.plus')
+                        ->method('rightAction')
+                        ->class('btn btn-success ms-auto'),
+                ]),
+            ]),
 
             Layout::table('transactions', [
                 TD::make('amount')
@@ -259,6 +262,17 @@ class CashRegisterScreen extends Screen
                 ]),
             ])->async('asyncGetTransaction')
                 ->applyButton('Save'),
+
+            Layout::modal('openRegisterModal', Layout::rows([
+                Input::make('opening_balance')
+                    ->title('Opening Balance')
+                    ->type('number')
+                    ->step('0.01')
+                    ->min('0')
+                    ->placeholder('0.00')
+                    ->help('opening balance for this cash register')
+                    ->required(),
+            ]))->title('Set opening amount'),
 
             Layout::modal('closeRegisterModal', Layout::rows([
                 Input::make('actual_closing_balance')
