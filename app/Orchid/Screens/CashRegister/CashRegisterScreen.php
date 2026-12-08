@@ -16,7 +16,10 @@ use Orchid\Support\Color;
 use Orchid\Support\Facades\Layout;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\TextArea;
+use Orchid\Screen\Components\Cells\DateTimeSplit;
 use Orchid\Screen\TD;
+use Orchid\Screen\Actions\Link;
+use Orchid\Screen\Fields\Group;
 
 class CashRegisterScreen extends Screen
 {
@@ -32,8 +35,11 @@ class CashRegisterScreen extends Screen
      */
     public function query(): iterable
     {
+        $cashRegister = CashRegister::where('user_id', Auth::id())->where('status', 'open')->first();
+
         return [
-            'existingOpen'  => CashRegister::where('user_id', Auth::id())->where('status', 'open')->first()
+            'existingOpen'  => $cashRegister,
+            'transactions' => $cashRegister->transactions()->paginate(),
         ];
     }
 
@@ -168,6 +174,24 @@ class CashRegisterScreen extends Screen
         });
     }
 
+    public function asyncGetTransaction(int $txn): array
+    {
+        return [
+            'txn' => CashTransaction::findOrFail($txn),
+        ];
+    }
+
+    public function updateTransaction(Request $request, $txn): void
+    {
+        $data = $request->validate([
+            'txn.category' => ['required', 'string', 'max:255'],
+            'txn.description' => ['string', 'max:255'],
+        ]);
+
+        $record = CashTransaction::findOrFail($txn);
+        $record->update($data['txn']);
+    }
+
     /**
      * The screen's layout elements.
      *
@@ -187,12 +211,54 @@ class CashRegisterScreen extends Screen
                     ->required(),
             ]))->title('Set opening amount'),
 
-            Layout::table('table', [
-                TD::make('price', 'Price')
+            Layout::table('transactions', [
+                TD::make('amount')
                     ->width('100')
-                    ->usingComponent(Currency::class, before: '$')
+                    ->usingComponent(Currency::class)
                     ->align(TD::ALIGN_RIGHT),
+                TD::make('category')
+                    ->width('200'),
+                TD::make('type'),
+                TD::make('type')
+                    ->sort()
+                    ->render(function ($model) {
+                        $class = match ($model->type) {
+                            'in'  => 'bg-success',
+                            'out' => 'bg-danger',
+                            default   => 'bg-secondary',
+                        };
+
+                        return "<span class=\"text-uppercase badge {$class}\">" . e($model->type) . '</span>';
+                    }),
+                TD::make('description'),
+                TD::make('created_at', 'Created')
+                    ->usingComponent(DateTimeSplit::class)
+                    ->sort(),
+                TD::make('Actions')
+                    ->alignRight()
+                    ->render(
+                        fn($txn) => ModalToggle::make()
+                            ->icon('pencil')
+                            ->modal('editTransactionModal')
+                            ->modalTitle("Edit {$txn->category}")
+                            ->method('updateTransaction')
+                            ->asyncParameters([
+                                'txn' => $txn->id,
+                            ])
+                    ),
             ]),
+
+            Layout::modal('editTransactionModal', [
+                Layout::rows([
+                    Input::make('txn.category')
+                        ->title('Category')
+                        ->required(),
+                    Input::make('txn.description')
+                        ->title('Description')
+                        ->required(),
+                ]),
+            ])->async('asyncGetTransaction')
+                ->applyButton('Save'),
 
             Layout::modal('closeRegisterModal', Layout::rows([
                 Input::make('actual_closing_balance')
