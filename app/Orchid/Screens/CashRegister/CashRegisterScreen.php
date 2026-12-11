@@ -11,7 +11,6 @@ use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\Currency;
 use Orchid\Screen\Screen;
-use Orchid\Support\Facades\Alert;
 use Orchid\Support\Color;
 use Orchid\Support\Facades\Layout;
 use Orchid\Screen\Fields\Input;
@@ -118,7 +117,7 @@ class CashRegisterScreen extends Screen
     }
 
     // 2. RECORD DAILY TRANSACTION (Sale, Expense, Safe Drop, etc.)
-    public function storeTransaction(Request $request, int $id)
+    public function storeTransaction(Request $request)
     {
         $request->validate([
             'type'        => 'required|in:in,out',
@@ -128,7 +127,7 @@ class CashRegisterScreen extends Screen
         ]);
 
         CashTransaction::create([
-            'cash_register_id' => $id,
+            'cash_register_id' => $this->existingOpen?->id,
             'user_id'          => Auth::id(),
             'type'             => $request->type,
             'category'         => $request->category,
@@ -202,15 +201,17 @@ class CashRegisterScreen extends Screen
         return [
             Layout::rows([
                 Group::make([
-                    Button::make('Expense')
-                        ->icon('bs.dash')
-                        ->method('addExpense')
-                        ->class('btn btn-danger'),
+                    ModalToggle::make('Expense')
+                        ->class('btn btn-danger')
+                        ->modal('expenseModal')
+                        ->method('storeTransaction')
+                        ->icon('bs.dash'),
 
-                    Button::make('Income')
-                        ->icon('bs.plus')
-                        ->method('rightAction')
-                        ->class('btn btn-success ms-auto'),
+                    ModalToggle::make('Income')
+                        ->class('btn btn-success ms-auto')
+                        ->modal('incomeModal')
+                        ->method('storeTransaction')
+                        ->icon('bs.plus'),
                 ]),
             ]),
 
@@ -221,7 +222,6 @@ class CashRegisterScreen extends Screen
                     ->align(TD::ALIGN_RIGHT),
                 TD::make('category')
                     ->width('200'),
-                TD::make('type'),
                 TD::make('type')
                     ->sort()
                     ->render(function ($model) {
@@ -286,6 +286,51 @@ class CashRegisterScreen extends Screen
 
                 TextArea::make('closing_notes')->title('Closing Notes')
             ]))->title('Set closing amount'),
+
+            Layout::modal('expenseModal', [
+                Layout::rows([
+                    Input::make('type')
+                        ->type('hidden')
+                        ->value('out'),
+                    Input::make('category')
+                        ->title('Category')
+                        ->required(),
+                    Input::make('description')
+                        ->title('Description'),
+                    Input::make('amount')
+                        ->title('Amount')
+                        ->type('number')
+                        ->step('0.01')
+                        ->min('0')
+                        ->placeholder('0.00')
+                        ->required(),
+                ]),
+            ])
+                ->title('Add Expense')
+                ->applyButton('Save'),
+
+
+            Layout::modal('incomeModal', [
+                Layout::rows([
+                    Input::make('type')
+                        ->type('hidden')
+                        ->value('in'),
+                    Input::make('category')
+                        ->title('Category')
+                        ->required(),
+                    Input::make('description')
+                        ->title('Description'),
+                    Input::make('amount')
+                        ->title('Amount')
+                        ->type('number')
+                        ->step('0.01')
+                        ->min('0')
+                        ->placeholder('0.00')
+                        ->required(),
+                ]),
+            ])
+                ->title('Add Income')
+                ->applyButton('Save'),
         ];
     }
 }
