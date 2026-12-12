@@ -4,21 +4,18 @@ namespace App\Orchid\Screens\CashRegister;
 
 use App\Models\CashRegister;
 use App\Models\CashTransaction;
+use App\Orchid\Layouts\TransactionListLayout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
-use Orchid\Screen\Components\Cells\Currency;
 use Orchid\Screen\Screen;
 use Orchid\Support\Color;
 use Orchid\Support\Facades\Layout;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\TextArea;
-use Orchid\Screen\Components\Cells\DateTimeSplit;
-use Orchid\Screen\TD;
-use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Fields\Group;
+use Illuminate\Support\Number;
 
 class CashRegisterScreen extends Screen
 {
@@ -38,7 +35,9 @@ class CashRegisterScreen extends Screen
 
         return [
             'existingOpen'  => $cashRegister,
-            'transactions' => $cashRegister->transactions()->paginate(),
+            'transactions' => $cashRegister?->transactions()->paginate(),
+            'total_in' => $cashRegister?->totalIn(),
+            'total_out' => $cashRegister?->totalOut(),
         ];
     }
 
@@ -49,7 +48,7 @@ class CashRegisterScreen extends Screen
      */
     public function name(): ?string
     {
-        $status = ($this->existingOpen?->exists) ? ' (OPENED)' : ' (CLOSED)';
+        $status = ($this->existingOpen?->exists) ? ' (OPENED) ' . Number::currency($this->existingOpen->calculateExpectedBalance(), in: 'LKR') . ' In Hand': ' (CLOSED)';
         return __('Cash Register') . $status;
     }
 
@@ -215,49 +214,7 @@ class CashRegisterScreen extends Screen
                 ]),
             ]),
 
-            Layout::table('transactions', [
-                TD::make('category')
-                    ->width('200'),
-                TD::make('type')
-                    ->sort()
-                    ->render(function ($model) {
-                        $class = match ($model->type) {
-                            'in'  => 'bg-success',
-                            'out' => 'bg-danger',
-                            default   => 'bg-secondary',
-                        };
-
-                        return "<span class=\"text-uppercase badge {$class}\">" . e($model->type) . '</span>';
-                    }),
-                TD::make('description'),
-                TD::make('amount', 'IN')
-                    ->render(function ($model) {
-                        if ($model->type === 'in') {
-                            return $model->amount;
-                        }
-                    }),
-                TD::make('amount', 'OUT')
-                    ->render(function ($model) {
-                        if ($model->type === 'out') {
-                            return $model->amount;
-                        }
-                    }),
-                TD::make('created_at', 'Created')
-                    ->usingComponent(DateTimeSplit::class)
-                    ->sort(),
-                TD::make('Actions')
-                    ->alignRight()
-                    ->render(
-                        fn($txn) => ModalToggle::make()
-                            ->icon('pencil')
-                            ->modal('editTransactionModal')
-                            ->modalTitle("Edit {$txn->category}")
-                            ->method('updateTransaction')
-                            ->asyncParameters([
-                                'txn' => $txn->id,
-                            ])
-                    ),
-            ]),
+            TransactionListLayout::class,
 
             Layout::modal('editTransactionModal', [
                 Layout::rows([
