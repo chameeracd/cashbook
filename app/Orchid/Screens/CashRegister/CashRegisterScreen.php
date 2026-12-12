@@ -216,10 +216,6 @@ class CashRegisterScreen extends Screen
             ]),
 
             Layout::table('transactions', [
-                TD::make('amount')
-                    ->width('100')
-                    ->usingComponent(Currency::class)
-                    ->align(TD::ALIGN_RIGHT),
                 TD::make('category')
                     ->width('200'),
                 TD::make('type')
@@ -234,6 +230,18 @@ class CashRegisterScreen extends Screen
                         return "<span class=\"text-uppercase badge {$class}\">" . e($model->type) . '</span>';
                     }),
                 TD::make('description'),
+                TD::make('amount', 'IN')
+                    ->render(function ($model) {
+                        if ($model->type === 'in') {
+                            return $model->amount;
+                        }
+                    }),
+                TD::make('amount', 'OUT')
+                    ->render(function ($model) {
+                        if ($model->type === 'out') {
+                            return $model->amount;
+                        }
+                    }),
                 TD::make('created_at', 'Created')
                     ->usingComponent(DateTimeSplit::class)
                     ->sort(),
