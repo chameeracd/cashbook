@@ -41,8 +41,8 @@ class PlatformProvider extends OrchidServiceProvider
             Menu::make(__('Cash Register'))
                 ->icon('bag')
                 ->route('cash.index')
-                ->title(__('Cash Flow')),
-
+                ->title(__('Cash Flow'))
+                ->permission('app.cash-register.create'),
 
             Menu::make(__('Users'))
                 ->icon('bs.people')
