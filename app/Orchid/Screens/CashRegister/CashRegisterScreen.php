@@ -179,15 +179,21 @@ class CashRegisterScreen extends Screen
         ];
     }
 
-    public function updateTransaction(Request $request, $txn): void
+    public function updateTransaction(Request $request, int $id): void
     {
         $data = $request->validate([
             'txn.category' => ['required', 'string', 'max:255'],
             'txn.description' => ['string', 'max:255'],
         ]);
 
-        $record = CashTransaction::findOrFail($txn);
-        $record->update($data['txn']);
+        $transaction = CashTransaction::findOrFail($id);
+        $transaction->update($data['txn']);
+    }
+
+    public function deleteTransaction(int $id): void
+    {
+        $transaction = CashTransaction::findOrFail($id);
+        $transaction->delete();
     }
 
     /**

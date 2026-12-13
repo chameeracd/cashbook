@@ -2,6 +2,9 @@
 
 namespace App\Orchid\Layouts;
 
+use App\Models\CashTransaction;
+use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\DateTimeSplit;
 use Orchid\Screen\Layouts\Table;
@@ -61,18 +64,27 @@ class TransactionListLayout extends Table
                 ->usingComponent(DateTimeSplit::class)
                 ->sort()
                 ->cantHide(),
-            TD::make('Actions')
-                ->alignRight()
-                ->render(
-                    fn($txn) => ModalToggle::make()
-                        ->icon('pencil')
-                        ->modal('editTransactionModal')
-                        ->modalTitle("Edit {$txn->category}")
-                        ->method('updateTransaction')
-                        ->asyncParameters([
-                            'txn' => $txn->id,
-                        ])
-                )
+            TD::make(__('Actions'))
+                ->align(TD::ALIGN_CENTER)
+                ->width('100px')
+                ->render(fn(CashTransaction $txn) => DropDown::make()
+                    ->icon('bs.three-dots-vertical')
+                    ->list([
+                        ModalToggle::make(__('Edit'))
+                            ->icon('pencil')
+                            ->modal('editTransactionModal')
+                            ->modalTitle("Edit {$txn->category}")
+                            ->method('updateTransaction')
+                            ->asyncParameters([
+                                'txn' => $txn->id,
+                            ]),
+                        Button::make(__('Delete'))
+                            ->icon('bs.trash3')
+                            ->confirm(__('Are you sure you want to delete this record?'))
+                            ->method('deleteTransaction', [
+                                'id' => $txn->id,
+                            ]),
+                    ]))
                 ->cantHide(),
         ];
     }
