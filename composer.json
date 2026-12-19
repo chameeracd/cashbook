@@ -12,6 +12,7 @@
         "php": "^8.3",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "orchid/crud": "dev-master",
         "orchid/platform": "^14.53"
     },
     "require-dev": {
