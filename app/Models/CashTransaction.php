@@ -13,7 +13,7 @@ class CashTransaction extends Model
         'cash_register_id',
         'user_id',
         'type',
-        'category',
+        'category_id',
         'amount',
         'reference_id',
         'description'
@@ -22,5 +22,10 @@ class CashTransaction extends Model
     public function register()
     {
         return $this->belongsTo(CashRegister::class, 'cash_register_id');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(TransactionCategory::class, 'category_id');
     }
 }

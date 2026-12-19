@@ -30,7 +30,7 @@ class TransactionListLayout extends Table
     protected function columns(): iterable
     {
         return [
-            TD::make('category')
+            TD::make('category.name',  'Category')
                 ->width('200')
                 ->cantHide(),
             TD::make('type')

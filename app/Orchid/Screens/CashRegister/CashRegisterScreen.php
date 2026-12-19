@@ -4,6 +4,7 @@ namespace App\Orchid\Screens\CashRegister;
 
 use App\Models\CashRegister;
 use App\Models\CashTransaction;
+use App\Models\TransactionCategory;
 use App\Orchid\Layouts\TransactionListLayout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,7 @@ use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\TextArea;
 use Orchid\Screen\Fields\Group;
 use Illuminate\Support\Number;
+use Orchid\Screen\Fields\Select;
 
 class CashRegisterScreen extends Screen
 {
@@ -35,7 +37,7 @@ class CashRegisterScreen extends Screen
 
         return [
             'existingOpen'  => $cashRegister,
-            'transactions' => $cashRegister?->transactions()->paginate(),
+            'transactions' => $cashRegister?->transactions()->with('category')->paginate(),
             'total_in' => $cashRegister?->totalIn(),
             'total_out' => $cashRegister?->totalOut(),
         ];
@@ -48,7 +50,7 @@ class CashRegisterScreen extends Screen
      */
     public function name(): ?string
     {
-        $status = ($this->existingOpen?->exists) ? ' (OPENED) ' . Number::currency($this->existingOpen->calculateExpectedBalance(), in: 'LKR') . ' In Hand': ' (CLOSED)';
+        $status = ($this->existingOpen?->exists) ? ' (OPENED) ' . Number::currency($this->existingOpen->calculateExpectedBalance(), in: 'LKR') . ' In Hand' : ' (CLOSED)';
         return __('Cash Register') . $status;
     }
 
@@ -120,7 +122,7 @@ class CashRegisterScreen extends Screen
     {
         $request->validate([
             'type'        => 'required|in:in,out',
-            'category'    => 'required|string|max:50',
+            'category_id'    => 'required|integer',
             'amount'      => 'required|numeric|min:0.01',
             'description' => 'nullable|string|max:255',
         ]);
@@ -129,7 +131,7 @@ class CashRegisterScreen extends Screen
             'cash_register_id' => $this->existingOpen?->id,
             'user_id'          => Auth::id(),
             'type'             => $request->type,
-            'category'         => $request->category,
+            'category_id'      => $request->category_id,
             'amount'           => $request->amount,
             'reference_id'     => $request->reference_id,
             'description'      => $request->description,
@@ -182,7 +184,7 @@ class CashRegisterScreen extends Screen
     public function updateTransaction(Request $request, int $id): void
     {
         $data = $request->validate([
-            'txn.category' => ['required', 'string', 'max:255'],
+            'txn.category_id' => ['required', 'integer'],
             'txn.description' => ['string', 'max:255'],
         ]);
 
@@ -263,8 +265,10 @@ class CashRegisterScreen extends Screen
                     Input::make('type')
                         ->type('hidden')
                         ->value('out'),
-                    Input::make('category')
+                    Select::make('category_id')
+                        ->fromQuery(TransactionCategory::query()->where('type', 'out'), 'name', 'id')
                         ->title('Category')
+                        ->empty('Expense Category')
                         ->required(),
                     Input::make('description')
                         ->title('Description'),
@@ -286,8 +290,10 @@ class CashRegisterScreen extends Screen
                     Input::make('type')
                         ->type('hidden')
                         ->value('in'),
-                    Input::make('category')
+                    Select::make('category_id')
+                        ->fromQuery(TransactionCategory::query()->where('type', 'in'), 'name', 'id')
                         ->title('Category')
+                        ->empty('Income Category')
                         ->required(),
                     Input::make('description')
                         ->title('Description'),
