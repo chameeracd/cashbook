@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Orchid;
 
+use App\Orchid\Resources\TransactionCategoryResource;
 use Orchid\Platform\Dashboard;
 use Orchid\Platform\ItemPermission;
 use Orchid\Platform\OrchidServiceProvider;
@@ -43,6 +44,14 @@ class PlatformProvider extends OrchidServiceProvider
                 ->route('cash.index')
                 ->title(__('Cash Flow'))
                 ->permission('app.cash-register.create'),
+
+            Menu::make('Cash Settings')
+                ->icon('bs.sliders')
+                ->list([
+                    Menu::make(TransactionCategoryResource::label())
+                    ->icon('bs.cash-coin')
+                        ->route('platform.resource.list', [TransactionCategoryResource::uriKey()]),
+                ]),
 
             Menu::make(__('Users'))
                 ->icon('bs.people')
