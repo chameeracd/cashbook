@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\CashRegisterController;
 use App\Orchid\Screens\CashRegister\CashRegisterScreen;
+use App\Orchid\Screens\Examples\DashboardScreen;
 use App\Orchid\Screens\Examples\ExampleActionsScreen;
 use App\Orchid\Screens\Examples\ExampleCardsScreen;
 use App\Orchid\Screens\Examples\ExampleChartsScreen;
@@ -11,7 +12,6 @@ use App\Orchid\Screens\Examples\ExampleFieldsAdvancedScreen;
 use App\Orchid\Screens\Examples\ExampleFieldsScreen;
 use App\Orchid\Screens\Examples\ExampleGridScreen;
 use App\Orchid\Screens\Examples\ExampleLayoutsScreen;
-use App\Orchid\Screens\Examples\ExampleScreen;
 use App\Orchid\Screens\Examples\ExampleTextEditorsScreen;
 use App\Orchid\Screens\PlatformScreen;
 use App\Orchid\Screens\Role\RoleEditScreen;
@@ -34,8 +34,8 @@ use Tabuna\Breadcrumbs\Trail;
 */
 
 // Main
-Route::screen('/main', PlatformScreen::class)
-    ->name('platform.main');
+Route::screen('/dashboard', DashboardScreen::class)
+    ->name('dashboard');
 
 // Platform > Profile
 Route::screen('profile', UserProfileScreen::class)
@@ -94,7 +94,7 @@ Route::post('cash-register/{session}/transaction', [CashRegisterController::clas
 Route::post('cash-register/{session}/close', [CashRegisterController::class, 'close'])->name('cash.close');
 Route::get('cash-register/{session}', [CashRegisterController::class, 'report'])->name('cash.report');
 
-Route::screen('example', ExampleScreen::class)->name('platform.example');
+
 Route::screen('example/fields', ExampleFieldsScreen::class)->name('platform.example.fields');
 Route::screen('example/advanced', ExampleFieldsAdvancedScreen::class)->name('platform.example.advanced');
 Route::screen('example/editors', ExampleTextEditorsScreen::class)->name('platform.example.editors');

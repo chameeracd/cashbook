@@ -36,7 +36,7 @@ class PlatformProvider extends OrchidServiceProvider
         return [
             Menu::make(__('Dashboard'))
                 ->icon('bs.speedometer')
-                ->route('platform.main')
+                ->route('dashboard')
                 ->divider(),
 
             Menu::make(__('Cash Register'))
@@ -63,10 +63,6 @@ class PlatformProvider extends OrchidServiceProvider
                 ->icon('bs.shield')
                 ->route('platform.systems.roles')
                 ->permission('platform.systems.roles'),
-
-            Menu::make(__('Exp'))
-                ->icon('bs.shield')
-                ->route('platform.example')
         ];
     }
 

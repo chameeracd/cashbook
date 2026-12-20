@@ -18,7 +18,7 @@ use Orchid\Screen\TD;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
 
-class ExampleScreen extends Screen
+class DashboardScreen extends Screen
 {
     /**
      * Fish text for the table.
